@@ -6,6 +6,14 @@
 
 ---
 
+## 🖼️ 介面預覽
+
+![Smb1Scanner 主畫面示意圖](docs/screenshot.png)
+
+> 示意畫面呈現掃描 `192.168.0.1/24` 網段後的結果：支援 **SMB 1.0** 的主機以紅底紅字醒目標示，已停用 SMB 1.0 僅保留 **SMB 2/3** 的主機則顯示綠字，並支援即時篩選切換與匯出相容 Excel 的 CSV 報表。
+
+---
+
 ## ✨ 主要功能
 
 - **多格式網段 / IP 輸入**：單一輸入框支援 **CIDR**（如 `192.168.0.1/24`）、**IP 區間**（如 `192.168.0.1-192.168.0.254` 或簡寫 `192.168.0.1-254`）與**單一 IP**，啟動時會自動帶入本機所在網段。
@@ -26,6 +34,16 @@
 1. **TCP Port 445 連線測試**：嘗試建立 TCP 連線並量測回應時間（區分 `開啟`、`關閉`、`逾時`、`錯誤`）。
 2. **SMBv1 探測**：僅送出純 SMBv1 Dialects（包含 `PC NETWORK PROGRAM 1.0` 至 `NT LM 0.12`，不含 SMB2 Dialect）的 `SMB_COM_NEGOTIATE (0x72)` 封包；若目標回應成功選用其中任一 Dialect，即判定為 **SMB 1.0 開啟**。
 3. **SMB 2/3 探測**：另行送出純 SMB2 `NEGOTIATE` 封包（涵蓋 `0x0202` ～ `0x0311`，並依 MS-SMB2 規範附上 8-byte 對齊的 `SMB2_PREAUTH_INTEGRITY_CAPABILITIES` Context），藉此識別目標支援的 SMB 2/3 版本，並與純非 SMB 服務區隔避免誤判。
+
+```mermaid
+flowchart LR
+    A["輸入網段 / IP"] --> B["TCP 445 連線測試"]
+    B -->|關閉 / 逾時| C["記錄狀態並結束"]
+    B -->|開啟| D["發送 SMBv1 Negotiate (0x72)"]
+    D --> E["發送 SMB 2/3 Negotiate"]
+    E --> F["DNS 主機名稱反查"]
+    F --> G["結果表格醒目標示 / 匯出 CSV"]
+```
 
 ---
 
@@ -75,6 +93,8 @@ dotnet publish Smb1Scanner/Smb1Scanner.csproj -c Release -r win-x64 --self-conta
 
 ```text
 SMB1/
+├── docs/
+│   └── screenshot.png           # README 介面預覽示意圖
 ├── Smb1Scanner.sln
 ├── Smb1Scanner/
 │   ├── Assets/
